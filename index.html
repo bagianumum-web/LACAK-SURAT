@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Surat & Tracking Tiket - Sekretariat Daerah Kota Kendari</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kendari: {
+                            navy: '#0f2942',
+                            blue: '#1e40af',
+                            gold: '#d97706',
+                            emerald: '#059669',
+                            light: '#f8fafc'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-pattern {
+            background-color: #0f2942;
+            background-image: radial-gradient(#1e3a8a 0.75px, transparent 0.75px), radial-gradient(#1e3a8a 0.75px, #0f2942 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-kendari-navy text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo & Title -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showSection('public-home')">
+                    <div class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-kendari-navy font-bold text-2xl shadow-md border-2 border-amber-300">
+                        <i class="fa-solid me-0 fa-landmark"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight tracking-wide text-amber-400">BAGIAN UMUM</h1>
+                        <p class="text-xs text-slate-300 font-medium">Sekretariat Daerah Kota Kendari</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="showSection('public-home')" class="px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/10 transition flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> <span class="hidden sm:inline">Cek Tiket</span>
+                    </button>
+                    <div id="nav-user-area">
+                        <!-- Dynamic Auth Buttons loaded via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow">
+
+        <!-- ================= PUBLIC TRACKING HOMEPAGE ================= -->
+        <section id="public-home" class="block">
+            <!-- Hero Search Section -->
+            <div class="bg-pattern text-white py-14 px-4 sm:px-6 lg:px-8 text-center shadow-inner">
+                <div class="max-w-3xl mx-auto">
+                    <span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-4 inline-block">Sistem Informasi Eksekutif</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold mb-3">Lacak Posisi Surat Masuk</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mb-8">Masukkan kode tiket disposisi untuk mengetahui alur perjalanan dan status terkini dokumen surat Anda secara aktual.</p>
+
+                    <!-- Ticket Search Box -->
+                    <div class="bg-white p-2 sm:p-3 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto border-2 border-amber-500/40">
+                        <div class="relative flex-grow flex items-center">
+                            <i class="fa-solid fa-ticket text-slate-400 text-lg absolute left-4"></i>
+                            <input type="text" id="ticket-search-input" placeholder="Masukkan Kode Tiket Anda..." class="w-full pl-12 pr-4 py-3 rounded-xl text-slate-800 placeholder-slate-400 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500 uppercase font-mono tracking-wider font-semibold">
+                        </div>
+                        <button onclick="trackTicket()" class="bg-amber-500 hover:bg-amber-600 text-kendari-navy font-bold px-7 py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base shadow-md">
+                            <i class="fa-solid fa-search"></i> Cari Surat
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracking Result Area -->
+            <div class="max-w-5xl mx-auto px-4 py-10">
+                <div id="tracking-result" class="hidden">
+                    <!-- Result Card Header -->
+                    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden mb-8">
+                        <div class="bg-slate-800 text-white p-6 flex flex-wrap justify-between items-center gap-4 border-b border-slate-700">
+                            <div>
+                                <span class="text-xs font-semibold text-amber-400 uppercase tracking-widest">Detail Disposisi Surat</span>
+                                <h3 id="res-perihal" class="text-xl font-bold text-white mt-1">...</h3>
+                                <p id="res-asal" class="text-sm text-slate-300 mt-0.5">...</p>
+                            </div>
+                            <div class="text-right bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-700">
+                                <p class="text-xs text-slate-400">Kode Tiket Anda</p>
+                                <p id="res-kode-tiket" class="text-lg font-mono font-bold text-amber-400">...</p>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar Timeline -->
+                        <div class="p-6 bg-slate-50 border-b border-slate-200">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-6">Status Perjalanan Surat</h4>
+                            
+                            <!-- Timeline Graphic Steps -->
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
+                                <!-- Step 1 -->
+                                <div id="step-1" class="step-card bg-white p-4 rounded-xl border-2 border-slate-200 text-center relative transition-all">
+                                    <div class="step-icon w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-2 font-bold text-sm">1</div>
+                                    <h5 class="font-bold text-slate-800 text-xs sm:text-sm">Bagian Umum</h5>
+                                    <p class="text-[11px] text-slate-500 mt-1">Surat Diterima & Diinput</p>
+                                    <span id="step-1-time" class="text-[10px] text-slate-400 block mt-2 font-mono"></span>
+                                </div>
+                                <!-- Step 2 -->
+                                <div id="step-2" class="step-card bg-white p-4 rounded-xl border-2 border-slate-200 text-center relative transition-all">
+                                    <div class="step-icon w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-2 font-bold text-sm">2</div>
+                                    <h5 class="font-bold text-slate-800 text-xs sm:text-sm">Pimpinan (Wali Kota / Sekda)</h5>
+                                    <p class="text-[11px] text-slate-500 mt-1">Meja Ruang Pimpinan</p>
+                                    <span id="step-2-time" class="text-[10px] text-slate-400 block mt-2 font-mono"></span>
+                                </div>
+                                <!-- Step 3 -->
+                                <div id="step-3" class="step-card bg-white p-4 rounded-xl border-2 border-slate-200 text-center relative transition-all">
+                                    <div class="step-icon w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-2 font-bold text-sm">3</div>
+                                    <h5 class="font-bold text-slate-800 text-xs sm:text-sm">Hasil Disposisi</h5>
+                                    <p class="text-[11px] text-slate-500 mt-1">Petunjuk & Pengarahan</p>
+                                    <span id="step-3-time" class="text-[10px] text-slate-400 block mt-2 font-mono"></span>
+                                </div>
+                                <!-- Step 4 -->
+                                <div id="step-4" class="step-card bg-white p-4 rounded-xl border-2 border-slate-200 text-center relative transition-all">
+                                    <div class="step-icon w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-2 font-bold text-sm">4</div>
+                                    <h5 class="font-bold text-slate-800 text-xs sm:text-sm">Tujuan Akhir</h5>
+                                    <p class="text-[11px] text-slate-500 mt-1">Ekspedisi / Diterima OPD</p>
+                                    <span id="step-4-time" class="text-[10px] text-slate-400 block mt-2 font-mono"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full Details Table -->
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                            <div class="space-y-3">
+                                <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-kendari-blue border-b pb-1">Informasi Surat Masuk</h4>
+                                <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Nomor Surat:</span> <span id="res-no-surat" class="font-semibold text-slate-800"></span></div>
+                                <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Tanggal Surat:</span> <span id="res-tgl-surat" class="font-semibold text-slate-800"></span></div>
+                                <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Diterima Tanggal:</span> <span id="res-tgl-diterima" class="font-semibold text-slate-800"></span></div>
+                                <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">No. Agenda:</span> <span id="res-no-agenda" class="font-semibold text-slate-800"></span></div>
+                                <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Tujuan Awal Surat:</span> <span id="res-tujuan" class="font-semibold text-slate-800"></span></div>
+                                <div class="flex justify-between items-center py-1.5 gap-2">
+                                    <span class="text-slate-500">Dokumen Lampiran:</span>
+                                    <div id="res-file-disposisi1" class="font-semibold text-emerald-600 text-right"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-amber-600 border-b pb-1">Catatan Disposisi & Ekspedisi</h4>
+                                <div class="flex justify-between border-b border-slate-200 py-1.5"><span class="text-slate-500">Disposisi Dari:</span> <span id="res-disposisi-dari" class="font-bold text-slate-800">Belum Ada</span></div>
+                                <div class="flex justify-between border-b border-slate-200 py-1.5"><span class="text-slate-500">No. Disposisi:</span> <span id="res-no-disposisi" class="font-semibold text-slate-800">-</span></div>
+                                <div class="flex justify-between border-b border-slate-200 py-1.5"><span class="text-slate-500">Petunjuk Disposisi:</span> <span id="res-ket-disposisi" class="italic text-slate-700 font-medium">-</span></div>
+                                <div class="flex justify-between border-b border-slate-200 py-1.5"><span class="text-slate-500">Tanggal Pengantaran:</span> <span id="res-tgl-antar" class="font-semibold text-slate-800">-</span></div>
+                                <div class="flex justify-between border-b border-slate-200 py-1.5"><span class="text-slate-500">Penerima Akhir:</span> <span id="res-penerima" class="font-semibold text-slate-800">-</span></div>
+                                <div class="pt-2" id="res-bukti-foto-wrapper">
+                                    <span class="text-slate-500 block text-xs mb-1">Bukti Foto Penyerahan:</span>
+                                    <div id="res-bukti-foto-container" class="text-xs text-slate-400 italic">Belum diunggah</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty Search Initial Banner -->
+                <div id="tracking-placeholder" class="bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400 text-2xl">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700">Belum ada pencarian</h3>
+                    <p class="text-slate-500 text-sm max-w-md mx-auto mt-1">Silahkan ketikkan Kode Tiket Anda pada kolom di atas untuk menampilkan detail alur surat masuk.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= INTERNAL DASHBOARD (LOGIN REQUIRED) ================= -->
+        <section id="admin-dashboard" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Admin Top Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-8 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div id="user-avatar-badge" class="w-12 h-12 rounded-xl bg-kendari-navy text-amber-400 flex items-center justify-center font-bold text-xl shadow-md">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Akses Terautentikasi</span>
+                        <h3 id="logged-user-name" class="text-lg font-bold text-slate-800">-</h3>
+                        <p id="logged-user-role" class="text-xs text-emerald-600 font-semibold">-</p>
+                    </div>
+                </div>
+
+                <!-- Active Role Indicator Badge -->
+                <div id="active-role-badge" class="px-4 py-2 rounded-xl font-bold text-sm bg-kendari-navy text-amber-400 shadow-sm flex items-center gap-2">
+                    <!-- Loaded dynamically based on logged-in role -->
+                </div>
+            </div>
+
+            <!-- CONTENT 1: DISPOSISI AWAL (Hanya tampil untuk akun Disposisi) -->
+            <div id="tab-content-disposisi1" class="admin-tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Input Disposisi Awal -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100 text-kendari-navy font-bold text-lg">
+                            <i class="fa-solid fa-pen-to-square text-amber-500"></i> Input Surat Masuk
+                        </div>
+                        <form id="form-disposisi1" onsubmit="handleSubdisposisi1(event)" class="space-y-4 text-xs sm:text-sm">
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Surat Dari (Pengirim)</label>
+                                <input type="text" id="d1-surat-dari" required placeholder="Contoh: Kementerian Dalam Negeri" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">No. Surat</label>
+                                    <input type="text" id="d1-no-surat" required placeholder="005/123/2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">Tanggal Surat</label>
+                                    <input type="date" id="d1-tgl-surat" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">Diterima Tanggal</label>
+                                    <input type="date" id="d1-tgl-diterima" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">Waktu</label>
+                                    <input type="time" id="d1-waktu" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">No. Agenda</label>
+                                    <input type="text" id="d1-no-agenda" required placeholder="AGD-882" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">Tujuan Surat</label>
+                                    <select id="d1-tujuan" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                        <option value="Wali Kota Kendari">Ruang Wali Kota Kendari</option>
+                                        <option value="Sekretariat Daerah Kota Kendari">Ruang Sekda Kota Kendari</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Perihal</label>
+                                <textarea id="d1-perihal" required rows="2" placeholder="Uraian ringkas perihal surat..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Unggah Dokumen (PDF/Gambar)</label>
+                                <input type="file" id="d1-file" accept=".pdf,image/*" class="w-full px-2 py-1.5 text-xs text-slate-500 border border-slate-300 rounded-lg cursor-pointer bg-slate-50">
+                            </div>
+                            <button type="submit" class="w-full bg-kendari-navy hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> Simpan & Generasi Tiket
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Data List Disposisi Awal -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-slate-800">Daftar Register Surat Masuk</h4>
+                                    <span class="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-1 rounded-full" id="count-d1">0 Dokumen</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-600">
+                                    <label for="page-size-d1" class="font-medium">Tampilkan:</label>
+                                    <select id="page-size-d1" onchange="changePageSize('d1', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-700 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                        <!-- Options populated by JS (10..100) -->
+                                    </select>
+                                    <span>baris</span>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs text-slate-600">
+                                    <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-3">Kode Tiket</th>
+                                            <th class="p-3">Pengirim / No. Surat</th>
+                                            <th class="p-3">Perihal</th>
+                                            <th class="p-3">Posisi Ruangan</th>
+                                            <th class="p-3">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-d1-body" class="divide-y divide-slate-100">
+                                        <!-- Rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div id="pagination-d1" class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <!-- Pagination rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENT 2: HASIL DISPOSISI (Hanya tampil untuk akun Hasil Dispo) -->
+            <div id="tab-content-disposisi2" class="admin-tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Input Hasil Disposisi -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100 text-kendari-navy font-bold text-lg">
+                            <i class="fa-solid fa-stamp text-amber-500"></i> Update Hasil Disposisi
+                        </div>
+                        <form id="form-disposisi2" onsubmit="handleSubdisposisi2(event)" class="space-y-4 text-xs sm:text-sm">
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Pilih Surat Masuk</label>
+                                <select id="d2-select-tiket" onchange="autofillDisposisi2Form()" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none font-mono">
+                                    <option value="">-- Pilih Kode Tiket --</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">No. Disposisi</label>
+                                    <input type="text" id="d2-no-disposisi" required placeholder="DSP/2026/089" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">Disposisi Dari</label>
+                                    <select id="d2-disposisi-dari" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                        <option value="Wali Kota Kendari">Wali Kota Kendari</option>
+                                        <option value="Sekretaris Daerah Kota Kendari">Sekretaris Daerah</option>
+                                        <option value="Asisten Pemerintahan (Asisten I)">Asisten I</option>
+                                        <option value="Asisten Perekonomian & Pem (Asisten II)">Asisten II</option>
+                                        <option value="Asisten Administrasi Umum (Asisten III)">Asisten III</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Tujuan Akhir Disposisi (OPD / Bagian)</label>
+                                <input type="text" id="d2-tujuan-akhir" required placeholder="Contoh: Dinas PUPR / Bagian Hukum" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Keterangan / Petunjuk Disposisi</label>
+                                <textarea id="d2-keterangan" required rows="3" placeholder="Tindak lanjuti sesuai prosedur, koordinasikan dengan instansi terkait..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Unggah Lembar Disposisi (Scan PDF/Foto)</label>
+                                <input type="file" id="d2-file" class="w-full px-2 py-1.5 text-xs text-slate-500 border border-slate-300 rounded-lg cursor-pointer bg-slate-50">
+                            </div>
+                            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check-double"></i> Simpan Hasil Disposisi
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Data List Hasil Disposisi -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-slate-800">Buku Rekap Hasil Disposisi</h4>
+                                    <span class="text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-full" id="count-d2">0 Disposisi</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-600">
+                                    <label for="page-size-d2" class="font-medium">Tampilkan:</label>
+                                    <select id="page-size-d2" onchange="changePageSize('d2', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-700 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                        <!-- Options populated by JS (10..100) -->
+                                    </select>
+                                    <span>baris</span>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs text-slate-600">
+                                    <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-3">No. Disp / Tiket</th>
+                                            <th class="p-3">Disposisi Dari</th>
+                                            <th class="p-3">Petunjuk Disposisi</th>
+                                            <th class="p-3">Tujuan Akhir</th>
+                                            <th class="p-3">Status Alur</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-d2-body" class="divide-y divide-slate-100">
+                                        <!-- Rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div id="pagination-d2" class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <!-- Pagination rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENT 3: BUKU EKSPEDISI (Hanya tampil untuk akun Ekspedisi) -->
+            <div id="tab-content-ekspedisi" class="admin-tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Input Ekspedisi Pengantaran -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100 text-kendari-navy font-bold text-lg">
+                            <i class="fa-solid fa-truck-fast text-emerald-600"></i> Form Ekspedisi Pengantaran
+                        </div>
+                        <form id="form-ekspedisi" onsubmit="handleSubEkspedisi(event)" class="space-y-4 text-xs sm:text-sm">
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Pilih Surat Disposisi</label>
+                                <select id="eks-select-tiket" onchange="autofillEkspedisiForm()" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none font-mono">
+                                    <option value="">-- Pilih Kode Tiket Ready Ekspedisi --</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">Tanggal Diantar</label>
+                                    <input type="date" id="eks-tgl-diantar" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-700 mb-1">Nama Penerima</label>
+                                    <input type="text" id="eks-penerima" required placeholder="Contoh: Ahmad, S.IP (Staf Dinas)" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Unggah Bukti Foto Penyerahan</label>
+                                <input type="file" id="eks-file-foto" accept="image/*" class="w-full px-2 py-1.5 text-xs text-slate-500 border border-slate-300 rounded-lg cursor-pointer bg-slate-50">
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-box-archive"></i> Konfirmasi Pengantaran Selesai
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Data List Ekspedisi -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-slate-800">Buku Tanda Terima Ekspedisi</h4>
+                                    <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-full" id="count-eks">0 Tuntas</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-600">
+                                    <label for="page-size-eks" class="font-medium">Tampilkan:</label>
+                                    <select id="page-size-eks" onchange="changePageSize('eks', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-700 focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                                        <!-- Options populated by JS (10..100) -->
+                                    </select>
+                                    <span>baris</span>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs text-slate-600">
+                                    <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-3">No. / Tiket</th>
+                                            <th class="p-3">Tujuan Akhir</th>
+                                            <th class="p-3">Tgl Diantar</th>
+                                            <th class="p-3">Penerima</th>
+                                            <th class="p-3">Bukti Foto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-ekspedisi-body" class="divide-y divide-slate-100">
+                                        <!-- Rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div id="pagination-eks" class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <!-- Pagination rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-semibold text-slate-300">Bagian Umum Sekretariat Daerah Kota Kendari &copy; 2026</p>
+            <p class="text-slate-500">Pemerintah Kota Kendari - Sulawesi Tenggara</p>
+        </div>
+    </footer>
+
+    <!-- DOCUMENT PREVIEW MODAL DIALOG -->
+    <div id="doc-preview-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4" onclick="handleBackdropClosePreview(event)">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-kendari-navy text-white px-6 py-4 flex items-center justify-between gap-4 border-b border-slate-700">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-file-lines text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">Pratinjau Dokumen Lampiran</span>
+                        <h3 id="preview-doc-title" class="text-sm sm:text-base font-bold text-white truncate">Dokumen Surat Masuk</h3>
+                    </div>
+                </div>
+                <button onclick="closeDocPreviewModal()" title="Tutup Pratinjau" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-red-600 text-white text-xs font-semibold transition flex items-center gap-1.5 flex-shrink-0">
+                    <i class="fa-solid fa-xmark text-sm"></i> Tutup
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div id="preview-doc-body" class="p-6 bg-slate-100 overflow-y-auto flex-grow flex items-center justify-center">
+                <!-- Dynamic preview content -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-white px-6 py-3.5 border-t border-slate-200 flex items-center justify-between gap-3">
+                <span id="preview-doc-meta" class="text-xs text-slate-500 truncate">Verifikasi keaslian dan kesesuaian dokumen surat masuk.</span>
+                <button onclick="closeDocPreviewModal()" class="bg-kendari-navy hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-circle-xmark"></i> Tutup Jendela
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL DIALOG -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden relative animate-fade-in">
+            <!-- Modal Header -->
+            <div class="bg-kendari-navy text-white p-6 text-center relative">
+                <button onclick="closeLoginModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+                <div class="w-14 h-14 bg-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-kendari-navy font-bold text-2xl shadow-lg">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white">Login Admin Disposisi</h3>
+                <p class="text-xs text-slate-300 mt-1">Sistem Administrasi Elektronik Surat Masuk</p>
+            </div>
+
+            <!-- Modal Form -->
+            <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div id="login-error-msg" class="hidden bg-red-100 text-red-700 text-xs p-3 rounded-xl border border-red-200 font-medium">
+                    Jenis akun, username, atau password tidak sesuai!
+                </div>
+
+                <!-- Pilihan Akun Login -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Pilih Jenis Akun</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-layer-group absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <select id="login-account-type" required class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                            <option value="">-- Pilih Akun Login --</option>
+                            <option value="disposisi1">Disposisi (Input Surat Masuk)</option>
+                            <option value="disposisi2">Hasil Dispo (Input Hasil Disposisi)</option>
+                            <option value="ekspedisi">Ekspedisi (Buku Ekspedisi)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="login-username" required placeholder="Ketik Username..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="password" id="login-password" required placeholder="Ketik Password..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-kendari-blue focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600">
+                            <i id="pass-eye-icon" class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-kendari-navy hover:bg-slate-800 text-amber-400 font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk Sistem
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- UI TOAST NOTIFICATION SYSTEM -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 text-sm border border-slate-700">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-msg">Notifikasi pesan</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Default Mock Initial Data
+        const initialSuratData = [
+            {
+                kodeTiket: "TKT-KND-202611-001",
+                suratDari: "Kementerian Dalam Negeri RI",
+                noSurat: "005/3412/SJ",
+                tglSurat: "2026-11-20",
+                tglDiterima: "2026-11-22",
+                waktuDiterima: "09:30",
+                noAgenda: "AGD-1021",
+                perihal: "Undangan Rapat Koordinasi Nasional Tata Ruang Daerah",
+                tujuanSurat: "Wali Kota Kendari",
+                fileDisposisi1: "Surat_Kemendagri_Rakornas.pdf",
+                fileDisposisi1Data: "",
+                stage: 4,
+                
+                // Disposisi 02 Data
+                noDisposisi: "DSP/KND/2026/410",
+                disposisiDari: "Wali Kota Kendari",
+                tujuanAkhir: "Dinas Pekerjaan Umum & Penataan Ruang (PUPR)",
+                keteranganDisposisi: "Hadir langsung dampingi Wali Kota dan siapkan bahan paparan tata ruang kota Kendari.",
+                tglHasilDisposisi: "2026-11-23 14:15",
+                fileDisposisi2: "Scan_Lembar_Disposisi_Walikota.pdf",
+
+                // Ekspedisi Data
+                tglDiantar: "2026-11-24",
+                penerima: "Bambang M., S.T. (Kabid)",
+                buktiFoto: "https://placehold.co/400x300/0f2942/ffffff?text=Bukti+Terima+Dinas+PUPR"
+            },
+            {
+                kodeTiket: "TKT-KND-202611-002",
+                suratDari: "Dinas Pendidikan Sultra",
+                noSurat: "420/889/DPK",
+                tglSurat: "2026-11-24",
+                tglDiterima: "2026-11-25",
+                waktuDiterima: "11:00",
+                noAgenda: "AGD-1045",
+                perihal: "Permohonan Izin Tempat Pelaksanaan Festival Kebudayaan Pelajar",
+                tujuanSurat: "Sekretariat Daerah Kota Kendari",
+                fileDisposisi1: "Surat_Permohonan_Izin.pdf",
+                fileDisposisi1Data: "",
+                stage: 3,
+
+                // Disposisi 02 Data
+                noDisposisi: "DSP/KND/2026/415",
+                disposisiDari: "Sekretaris Daerah Kota Kendari",
+                tujuanAkhir: "Dinas Pendidikan & Kebudayaan Kota Kendari",
+                keteranganDisposisi: "Fasilitasi tempat dan koordinasikan dengan Bagian Umum untuk penyiapan gedung.",
+                tglHasilDisposisi: "2026-11-26 08:30",
+                fileDisposisi2: "Disposisi_Sekda_Dikbud.pdf",
+
+                // Ekspedisi Data
+                tglDiantar: "",
+                penerima: "",
+                buktiFoto: ""
+            }
+        ];
+
+        // Global State Management
+        let currentUser = null;
+        let dbSurat = [];
+        let currentTrackedTicket = null;
+
+        // Pagination State per Table (Default 10 rows per page)
+        const paginationState = {
+            d1: { pageSize: 10, currentPage: 1 },
+            d2: { pageSize: 10, currentPage: 1 },
+            eks: { pageSize: 10, currentPage: 1 }
+        };
+
+        // Application Initialization
+        window.onload = function() {
+            initPageSizeDropdowns();
+
+            const storedData = localStorage.getItem('kendari_surat_db');
+            if (storedData) {
+                try { dbSurat = JSON.parse(storedData); } catch (e) { dbSurat = initialSuratData; }
+            } else {
+                dbSurat = initialSuratData;
+                saveToLocalStorage();
+            }
+
+            // Restore Login Session if exists
+            const savedSession = localStorage.getItem('kendari_admin_session');
+            if (savedSession) {
+                currentUser = JSON.parse(savedSession);
+            }
+
+            updateAuthUI();
+            renderAdminTables();
+        };
+
+        function initPageSizeDropdowns() {
+            const sizes = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+            ['d1', 'd2', 'eks'].forEach(key => {
+                const selectEl = document.getElementById(`page-size-${key}`);
+                if (!selectEl) return;
+                selectEl.innerHTML = sizes.map(sz =>
+                    `<option value="${sz}" ${sz === 10 ? 'selected' : ''}>${sz}</option>`
+                ).join('');
+            });
+        }
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('kendari_surat_db', JSON.stringify(dbSurat));
+            } catch (err) {
+                showToast('Peringatan: Ukuran file terlalu besar untuk penyimpanan lokal browser.', 'warning');
+            }
+        }
+
+        // NAVIGATION CONTROL
+        function showSection(sectionId) {
+            document.getElementById('public-home').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+
+            if (sectionId === 'public-home') {
+                document.getElementById('public-home').classList.remove('hidden');
+            } else if (sectionId === 'admin-dashboard') {
+                if (!currentUser) {
+                    openLoginModal();
+                    return;
+                }
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                showRoleWorkspace(currentUser.role);
+            }
+        }
+
+        // AUTHENTICATION LOGIC
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+            document.getElementById('login-error-msg').classList.add('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('login-password');
+            const eyeIcon = document.getElementById('pass-eye-icon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const accountType = document.getElementById('login-account-type').value;
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+
+            let authUser = null;
+            if (accountType === 'disposisi1' && u === 'Disposisi01' && p === 'Admin12345') {
+                authUser = { username: 'Disposisi01', role: 'disposisi1', name: 'Petugas Input Disposisi Awal' };
+            } else if (accountType === 'disposisi2' && u === 'Disposisi02' && p === 'Admin67890') {
+                authUser = { username: 'Disposisi02', role: 'disposisi2', name: 'Admin Input Hasil Disposisi' };
+            } else if (accountType === 'ekspedisi' && u === 'Ekspedisi' && p === '12345*') {
+                authUser = { username: 'Ekspedisi', role: 'ekspedisi', name: 'Petugas Buku Ekspedisi' };
+            }
+
+            if (authUser) {
+                currentUser = authUser;
+                localStorage.setItem('kendari_admin_session', JSON.stringify(currentUser));
+                closeLoginModal();
+                updateAuthUI();
+                showSection('admin-dashboard');
+                showToast(`Selamat datang, ${authUser.username}!`, 'success');
+                
+                // Reset form inputs
+                document.getElementById('login-account-type').value = '';
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+            } else {
+                document.getElementById('login-error-msg').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('kendari_admin_session');
+            updateAuthUI();
+            showSection('public-home');
+            showToast('Berhasil keluar sistem.', 'info');
+        }
+
+        function updateAuthUI() {
+            const navArea = document.getElementById('nav-user-area');
+            if (currentUser) {
+                navArea.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <button onclick="showSection('admin-dashboard')" class="bg-amber-500 hover:bg-amber-600 text-kendari-navy font-bold px-3 py-1.5 rounded-lg text-xs transition">
+                            <i class="fa-solid fa-gauge-high"></i> Halaman Kerja
+                        </button>
+                        <button onclick="logout()" class="bg-red-600/80 hover:bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                        </button>
+                    </div>
+                `;
+                document.getElementById('logged-user-name').innerText = currentUser.username;
+                document.getElementById('logged-user-role').innerText = currentUser.name;
+
+                // Show only the workspace strictly tied to the user's role
+                showRoleWorkspace(currentUser.role);
+            } else {
+                navArea.innerHTML = `
+                    <button onclick="openLoginModal()" class="bg-amber-500 hover:bg-amber-600 text-kendari-navy font-bold px-4 py-2 rounded-lg text-sm transition shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-user-lock"></i> Login Internal
+                    </button>
+                `;
+            }
+        }
+
+        // STRICT ROLE WORKSPACE DISPLAY (Hanya menampilkan halaman sesuai akun yang login)
+        function showRoleWorkspace(roleKey) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            
+            const targetContent = document.getElementById(`tab-content-${roleKey}`);
+            const roleBadge = document.getElementById('active-role-badge');
+
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+
+            if (roleBadge) {
+                if (roleKey === 'disposisi1') {
+                    roleBadge.innerHTML = `<i class="fa-solid fa-file-circle-plus"></i> Modul: Disposisi Awal`;
+                } else if (roleKey === 'disposisi2') {
+                    roleBadge.innerHTML = `<i class="fa-solid fa-clipboard-check"></i> Modul: Hasil Disposisi`;
+                } else if (roleKey === 'ekspedisi') {
+                    roleBadge.innerHTML = `<i class="fa-solid fa-truck-ramp-box"></i> Modul: Buku Ekspedisi`;
+                }
+            }
+        }
+
+        // PUBLIC TRACKING LOGIC
+        function viewTicketFromAdmin(code) {
+            showSection('public-home');
+            document.getElementById('ticket-search-input').value = code;
+            trackTicket();
+        }
+
+        function trackTicket() {
+            const inputVal = document.getElementById('ticket-search-input').value.trim().toUpperCase();
+            if (!inputVal) {
+                showToast('Masukkan kode tiket terlebih dahulu!', 'warning');
+                return;
+            }
+
+            const found = dbSurat.find(item => item.kodeTiket === inputVal);
+
+            const resultContainer = document.getElementById('tracking-result');
+            const placeholder = document.getElementById('tracking-placeholder');
+
+            if (!found) {
+                currentTrackedTicket = null;
+                resultContainer.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                placeholder.innerHTML = `
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500 text-2xl">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">Kode Tiket Tidak Ditemukan</h3>
+                    <p class="text-slate-500 text-sm max-w-md mx-auto mt-1">Kode <strong>"${escapeHtml(inputVal)}"</strong> tidak terdaftar dalam sistem Bagian Umum Kota Kendari. Periksa kembali penulisan kode Anda.</p>
+                `;
+                return;
+            }
+
+            currentTrackedTicket = found;
+
+            // Populating UI data
+            placeholder.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+
+            document.getElementById('res-kode-tiket').innerText = found.kodeTiket;
+            document.getElementById('res-perihal').innerText = found.perihal;
+            document.getElementById('res-asal').innerText = `Pengirim: ${found.suratDari}`;
+            document.getElementById('res-no-surat').innerText = found.noSurat;
+            document.getElementById('res-tgl-surat').innerText = formatDate(found.tglSurat);
+            document.getElementById('res-tgl-diterima').innerText = `${formatDate(found.tglDiterima)} (${found.waktuDiterima} WITA)`;
+            document.getElementById('res-no-agenda').innerText = found.noAgenda;
+            document.getElementById('res-tujuan').innerText = found.tujuanSurat;
+
+            // Clickable Dokumen Lampiran to open Preview Modal
+            const docName = found.fileDisposisi1 || "Dokumen_Surat_Masuk.pdf";
+            const fileContainer = document.getElementById('res-file-disposisi1');
+            fileContainer.innerHTML = `
+                <button type="button" onclick="openDocPreviewModal('${encodeURIComponent(found.kodeTiket)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-xs transition cursor-pointer shadow-xs" title="Klik untuk melihat pratinjau surat">
+                    <i class="fa-solid fa-eye"></i>
+                    <span class="underline">${escapeHtml(docName)}</span>
+                </button>
+            `;
+
+            // Disposisi 2 details
+            document.getElementById('res-disposisi-dari').innerText = found.disposisiDari || "Belum Diproses Pimpinan";
+            document.getElementById('res-no-disposisi').innerText = found.noDisposisi || "-";
+            document.getElementById('res-ket-disposisi').innerText = found.keteranganDisposisi || "-";
+
+            // Ekspedisi details
+            document.getElementById('res-tgl-antar').innerText = found.tglDiantar ? formatDate(found.tglDiantar) : "-";
+            document.getElementById('res-penerima').innerText = found.penerima || "-";
+            
+            const fotoContainer = document.getElementById('res-bukti-foto-container');
+            if (found.buktiFoto) {
+                fotoContainer.innerHTML = `<img src="${found.buktiFoto}" alt="Bukti Foto" class="mt-2 w-full max-w-xs rounded-xl border border-slate-300 shadow-md">`;
+            } else {
+                fotoContainer.innerHTML = `<span class="text-xs text-slate-400 italic">Belum ada foto bukti pengantaran</span>`;
+            }
+
+            // Timeline Steps Highlight Logic
+            updateTimelineSteps(found.stage, found);
+        }
+
+        // DOCUMENT PREVIEW MODAL FUNCTIONS
+        function openDocPreviewModal(encodedTicket) {
+            const ticketCode = decodeURIComponent(encodedTicket);
+            const item = dbSurat.find(s => s.kodeTiket === ticketCode) || currentTrackedTicket;
+            if (!item) return;
+
+            const fileName = item.fileDisposisi1 || "Dokumen_Surat_Masuk.pdf";
+            const fileData = item.fileDisposisi1Data || "";
+
+            document.getElementById('preview-doc-title').innerText = `${fileName} (${item.kodeTiket})`;
+            document.getElementById('preview-doc-meta').innerText = `No. Surat: ${item.noSurat} • Pengirim: ${item.suratDari}`;
+
+            const bodyEl = document.getElementById('preview-doc-body');
+
+            if (fileData && fileData.startsWith('data:image/')) {
+                bodyEl.innerHTML = `
+                    <div class="bg-white p-3 rounded-xl shadow-md border border-slate-200 max-w-full">
+                        <img src="${fileData}" alt="${escapeHtml(fileName)}" class="max-h-[65vh] w-auto object-contain mx-auto rounded-lg">
+                    </div>
+                `;
+            } else if (fileData && fileData.startsWith('data:application/pdf')) {
+                bodyEl.innerHTML = `
+                    <iframe src="${fileData}" class="w-full h-[65vh] rounded-xl border border-slate-300 bg-white shadow-inner" title="Pratinjau PDF"></iframe>
+                `;
+            } else {
+                // Fallback visual letter preview for mock/sample records
+                bodyEl.innerHTML = `
+                    <div class="bg-white w-full max-w-2xl rounded-xl shadow-lg border border-slate-200 p-6 sm:p-8 text-slate-800 space-y-5">
+                        <div class="flex items-start justify-between gap-4 border-b-2 border-kendari-navy pb-4">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-widest text-kendari-blue">Arsip Digital Surat Masuk</p>
+                                <h4 class="text-base sm:text-lg font-extrabold text-kendari-navy mt-0.5">${escapeHtml(item.suratDari)}</h4>
+                                <p class="text-xs text-slate-500">Nomor Surat: <strong>${escapeHtml(item.noSurat)}</strong> • No. Agenda: <strong>${escapeHtml(item.noAgenda)}</strong></p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold flex-shrink-0">
+                                <i class="fa-solid fa-circle-check"></i> Terverifikasi
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div><span class="text-slate-500 block">Tanggal Surat</span><strong class="text-slate-800">${formatDate(item.tglSurat)}</strong></div>
+                            <div><span class="text-slate-500 block">Diterima Bagian Umum</span><strong class="text-slate-800">${formatDate(item.tglDiterima)} (${escapeHtml(item.waktuDiterima)} WITA)</strong></div>
+                            <div><span class="text-slate-500 block">Tujuan Surat</span><strong class="text-slate-800">${escapeHtml(item.tujuanSurat)}</strong></div>
+                            <div><span class="text-slate-500 block">Nama Berkas Lampiran</span><strong class="text-kendari-blue break-all">${escapeHtml(fileName)}</strong></div>
+                        </div>
+
+                        <div class="space-y-2 text-xs sm:text-sm leading-relaxed">
+                            <p class="font-bold text-slate-700">Perihal: ${escapeHtml(item.perihal)}</p>
+                            <p class="text-slate-600">
+                                Dokumen lampiran <strong>${escapeHtml(fileName)}</strong> telah dicatat pada register Bagian Umum Sekretariat Daerah Kota Kendari dengan kode tiket <span class="font-mono font-bold text-kendari-navy">${escapeHtml(item.kodeTiket)}</span> untuk memastikan surat yang dilacak sesuai dengan arsip masuk.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('doc-preview-modal').classList.remove('hidden');
+        }
+
+        function closeDocPreviewModal() {
+            document.getElementById('doc-preview-modal').classList.add('hidden');
+            document.getElementById('preview-doc-body').innerHTML = '';
+        }
+
+        function handleBackdropClosePreview(event) {
+            if (event.target.id === 'doc-preview-modal') {
+                closeDocPreviewModal();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDocPreviewModal();
+            }
+        });
+
+        function updateTimelineSteps(stage, item) {
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById(`step-${i}`);
+                const iconEl = stepEl.querySelector('.step-icon');
+
+                if (i <= stage) {
+                    stepEl.className = "step-card bg-emerald-50/70 p-4 rounded-xl border-2 border-emerald-500 text-center relative transition-all shadow-sm";
+                    iconEl.className = "step-icon w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto mb-2 font-bold text-sm shadow-md";
+                    iconEl.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                } else {
+                    stepEl.className = "step-card bg-white p-4 rounded-xl border-2 border-slate-200 text-center relative transition-all opacity-60";
+                    iconEl.className = "step-icon w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-2 font-bold text-sm";
+                    iconEl.innerHTML = i;
+                }
+            }
+
+            // Set timestamps text
+            document.getElementById('step-1-time').innerText = item.tglDiterima ? `${item.tglDiterima}` : '';
+            document.getElementById('step-2-time').innerText = stage >= 2 ? `Diteruskan ke Pimpinan` : 'Menunggu';
+            document.getElementById('step-3-time').innerText = item.tglHasilDisposisi ? `${item.tglHasilDisposisi}` : 'Menunggu Disposisi';
+            document.getElementById('step-4-time').innerText = item.tglDiantar ? `Diterima: ${item.tglDiantar}` : 'Dalam Proses';
+        }
+
+        // ROLE 1: DISPOSISI INPUT FORM HANDLER
+        function handleSubdisposisi1(e) {
+            e.preventDefault();
+            
+            const today = new Date();
+            const yyyymm = today.getFullYear().toString() + String(today.getMonth() + 1).padStart(2, '0');
+            const randomNum = String(dbSurat.length + 1).padStart(3, '0');
+            const newTicketCode = `TKT-KND-${yyyymm}-${randomNum}`;
+
+            const fileInput = document.getElementById('d1-file');
+            const selectedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+            const fileName = selectedFile ? selectedFile.name : "Dokumen_Surat_Masuk.pdf";
+
+            const finalizeSave = (fileDataUrl) => {
+                const newItem = {
+                    kodeTiket: newTicketCode,
+                    suratDari: document.getElementById('d1-surat-dari').value.trim(),
+                    noSurat: document.getElementById('d1-no-surat').value.trim(),
+                    tglSurat: document.getElementById('d1-tgl-surat').value,
+                    tglDiterima: document.getElementById('d1-tgl-diterima').value,
+                    waktuDiterima: document.getElementById('d1-waktu').value,
+                    noAgenda: document.getElementById('d1-no-agenda').value.trim(),
+                    perihal: document.getElementById('d1-perihal').value.trim(),
+                    tujuanSurat: document.getElementById('d1-tujuan').value,
+                    fileDisposisi1: fileName,
+                    fileDisposisi1Data: fileDataUrl || "",
+                    stage: 2,
+                    
+                    noDisposisi: "",
+                    disposisiDari: "",
+                    tujuanAkhir: "",
+                    keteranganDisposisi: "",
+                    tglHasilDisposisi: "",
+                    fileDisposisi2: "",
+
+                    tglDiantar: "",
+                    penerima: "",
+                    buktiFoto: ""
+                };
+
+                dbSurat.unshift(newItem);
+                paginationState.d1.currentPage = 1;
+                saveToLocalStorage();
+                renderAdminTables();
+                document.getElementById('form-disposisi1').reset();
+
+                showToast(`Surat Masuk Disimpan! Kode Tiket: ${newTicketCode}`, 'success');
+            };
+
+            if (selectedFile && selectedFile.size <= 3 * 1024 * 1024) {
+                const reader = new FileReader();
+                reader.onload = () => finalizeSave(reader.result);
+                reader.onerror = () => finalizeSave("");
+                reader.readAsDataURL(selectedFile);
+            } else {
+                finalizeSave("");
+            }
+        }
+
+        // ROLE 2: HASIL DISPOSISI FORM HANDLER
+        function autofillDisposisi2Form() {
+            const ticket = document.getElementById('d2-select-tiket').value;
+            const item = dbSurat.find(s => s.kodeTiket === ticket);
+            if (item && item.noDisposisi) {
+                document.getElementById('d2-no-disposisi').value = item.noDisposisi;
+                document.getElementById('d2-disposisi-dari').value = item.disposisiDari;
+                document.getElementById('d2-tujuan-akhir').value = item.tujuanAkhir;
+                document.getElementById('d2-keterangan').value = item.keteranganDisposisi;
+            }
+        }
+
+        function handleSubdisposisi2(e) {
+            e.preventDefault();
+            const ticketCode = document.getElementById('d2-select-tiket').value;
+            if (!ticketCode) return;
+
+            const index = dbSurat.findIndex(s => s.kodeTiket === ticketCode);
+            if (index !== -1) {
+                const fileInput = document.getElementById('d2-file');
+                const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "Scan_Lembar_Disposisi.pdf";
+
+                const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+                dbSurat[index].noDisposisi = document.getElementById('d2-no-disposisi').value.trim();
+                dbSurat[index].disposisiDari = document.getElementById('d2-disposisi-dari').value;
+                dbSurat[index].tujuanAkhir = document.getElementById('d2-tujuan-akhir').value.trim();
+                dbSurat[index].keteranganDisposisi = document.getElementById('d2-keterangan').value.trim();
+                dbSurat[index].tglHasilDisposisi = nowStr;
+                dbSurat[index].fileDisposisi2 = fileName;
+                
+                if (dbSurat[index].stage < 3) {
+                    dbSurat[index].stage = 3;
+                }
+
+                saveToLocalStorage();
+                renderAdminTables();
+                document.getElementById('form-disposisi2').reset();
+                showToast(`Hasil Disposisi Tiket ${ticketCode} berhasil diperbarui!`, 'success');
+            }
+        }
+
+        // ROLE 3: EKSPEDISI FORM HANDLER
+        function autofillEkspedisiForm() {
+            const ticket = document.getElementById('eks-select-tiket').value;
+            const item = dbSurat.find(s => s.kodeTiket === ticket);
+            if (item && item.penerima) {
+                document.getElementById('eks-tgl-diantar').value = item.tglDiantar;
+                document.getElementById('eks-penerima').value = item.penerima;
+            }
+        }
+
+        function handleSubEkspedisi(e) {
+            e.preventDefault();
+            const ticketCode = document.getElementById('eks-select-tiket').value;
+            if (!ticketCode) return;
+
+            const index = dbSurat.findIndex(s => s.kodeTiket === ticketCode);
+            if (index !== -1) {
+                const photoInput = document.getElementById('eks-file-foto');
+                let sampleFoto = "https://placehold.co/400x300/059669/ffffff?text=Bukti+Foto+Tanda+Terima";
+
+                if (photoInput.files && photoInput.files[0]) {
+                    sampleFoto = URL.createObjectURL(photoInput.files[0]);
+                }
+
+                dbSurat[index].tglDiantar = document.getElementById('eks-tgl-diantar').value;
+                dbSurat[index].penerima = document.getElementById('eks-penerima').value.trim();
+                dbSurat[index].buktiFoto = sampleFoto;
+                dbSurat[index].stage = 4;
+
+                saveToLocalStorage();
+                renderAdminTables();
+                document.getElementById('form-ekspedisi').reset();
+                showToast(`Pengantaran Ekspedisi Tiket ${ticketCode} Selesai!`, 'success');
+            }
+        }
+
+        // PAGINATION CONTROLS
+        function changePageSize(tableKey, newSize) {
+            paginationState[tableKey].pageSize = parseInt(newSize, 10) || 10;
+            paginationState[tableKey].currentPage = 1;
+            renderAdminTables();
+        }
+
+        function goToPage(tableKey, pageNum) {
+            paginationState[tableKey].currentPage = pageNum;
+            renderAdminTables();
+        }
+
+        function renderPaginationBar(containerId, tableKey, totalItems) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const state = paginationState[tableKey];
+            const pageSize = state.pageSize;
+            const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+            if (state.currentPage > totalPages) {
+                state.currentPage = totalPages;
+            }
+            const currentPage = state.currentPage;
+
+            if (totalItems === 0) {
+                container.innerHTML = `<span class="text-slate-400">Menampilkan 0 data</span>`;
+                return;
+            }
+
+            const startIdx = (currentPage - 1) * pageSize + 1;
+            const endIdx = Math.min(totalItems, currentPage * pageSize);
+
+            // Build page number buttons with ellipsis for long page lists
+            const pages = [];
+            if (totalPages <= 7) {
+                for (let i = 1; i <= totalPages; i++) pages.push(i);
+            } else {
+                pages.push(1);
+                if (currentPage > 3) pages.push('...');
+                const startP = Math.max(2, currentPage - 1);
+                const endP = Math.min(totalPages - 1, currentPage + 1);
+                for (let i = startP; i <= endP; i++) pages.push(i);
+                if (currentPage < totalPages - 2) pages.push('...');
+                pages.push(totalPages);
+            }
+
+            const pageButtonsHtml = pages.map(p => {
+                if (p === '...') {
+                    return `<span class="px-2 py-1 text-slate-400">...</span>`;
+                }
+                const isActive = p === currentPage;
+                return `
+                    <button type="button" onclick="goToPage('${tableKey}', ${p})" class="min-w-[30px] h-7 px-2 rounded-lg font-semibold transition ${
+                        isActive
+                            ? 'bg-kendari-navy text-amber-400 shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    }">${p}</button>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="text-slate-500">
+                    Menampilkan <strong class="text-slate-700">${startIdx}–${endIdx}</strong> dari <strong class="text-slate-700">${totalItems}</strong> data (Hal. ${currentPage}/${totalPages})
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" onclick="goToPage('${tableKey}', ${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold transition">
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                    ${pageButtonsHtml}
+                    <button type="button" onclick="goToPage('${tableKey}', ${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold transition">
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        // RENDER TABLES & DYNAMIC DROPDOWNS IN ADMIN PANEL
+        function renderAdminTables() {
+            // 1. Disposisi 01
+            const tbody1 = document.getElementById('table-d1-body');
+            tbody1.innerHTML = '';
+            document.getElementById('count-d1').innerText = `${dbSurat.length} Dokumen`;
+
+            const s1 = paginationState.d1;
+            const totalPages1 = Math.max(1, Math.ceil(dbSurat.length / s1.pageSize));
+            if (s1.currentPage > totalPages1) s1.currentPage = totalPages1;
+            const start1 = (s1.currentPage - 1) * s1.pageSize;
+            const pagedD1 = dbSurat.slice(start1, start1 + s1.pageSize);
+
+            if (pagedD1.length === 0) {
+                tbody1.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 italic">Belum ada data surat masuk.</td></tr>`;
+            } else {
+                pagedD1.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition";
+                    tr.innerHTML = `
+                        <td class="p-3 font-mono font-bold text-kendari-blue">${escapeHtml(item.kodeTiket)}</td>
+                        <td class="p-3">
+                            <strong class="text-slate-800 block">${escapeHtml(item.suratDari)}</strong>
+                            <span class="text-[11px] text-slate-400">No: ${escapeHtml(item.noSurat)}</span>
+                        </td>
+                        <td class="p-3 max-w-xs truncate">${escapeHtml(item.perihal)}</td>
+                        <td class="p-3"><span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded">${escapeHtml(item.tujuanSurat)}</span></td>
+                        <td class="p-3">
+                            <button onclick="viewTicketFromAdmin('${escapeHtml(item.kodeTiket)}')" class="text-xs bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded text-slate-700">
+                                <i class="fa-solid fa-eye"></i> Detail
+                            </button>
+                        </td>
+                    `;
+                    tbody1.appendChild(tr);
+                });
+            }
+            renderPaginationBar('pagination-d1', 'd1', dbSurat.length);
+
+            // 2. Hasil Disposisi (Select Options + Paginated Table)
+            const tbody2 = document.getElementById('table-d2-body');
+            const selectD2 = document.getElementById('d2-select-tiket');
+            tbody2.innerHTML = '';
+            selectD2.innerHTML = '<option value="">-- Pilih Kode Tiket --</option>';
+
+            const disposisiItems = [];
+            dbSurat.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.kodeTiket;
+                opt.innerText = `${item.kodeTiket} - ${item.suratDari}`;
+                selectD2.appendChild(opt);
+
+                if (item.noDisposisi) {
+                    disposisiItems.push(item);
+                }
+            });
+
+            document.getElementById('count-d2').innerText = `${disposisiItems.length} Disposisi`;
+
+            const s2 = paginationState.d2;
+            const totalPages2 = Math.max(1, Math.ceil(disposisiItems.length / s2.pageSize));
+            if (s2.currentPage > totalPages2) s2.currentPage = totalPages2;
+            const start2 = (s2.currentPage - 1) * s2.pageSize;
+            const pagedD2 = disposisiItems.slice(start2, start2 + s2.pageSize);
+
+            if (pagedD2.length === 0) {
+                tbody2.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 italic">Belum ada hasil disposisi tercatat.</td></tr>`;
+            } else {
+                pagedD2.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition";
+                    tr.innerHTML = `
+                        <td class="p-3 font-mono">
+                            <strong class="text-slate-800 block">${escapeHtml(item.noDisposisi)}</strong>
+                            <span class="text-[10px] text-slate-400">${escapeHtml(item.kodeTiket)}</span>
+                        </td>
+                        <td class="p-3 font-medium">${escapeHtml(item.disposisiDari)}</td>
+                        <td class="p-3 max-w-xs truncate italic">${escapeHtml(item.keteranganDisposisi)}</td>
+                        <td class="p-3 font-semibold text-amber-700">${escapeHtml(item.tujuanAkhir)}</td>
+                        <td class="p-3"><span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Stage ${item.stage}/4</span></td>
+                    `;
+                    tbody2.appendChild(tr);
+                });
+            }
+            renderPaginationBar('pagination-d2', 'd2', disposisiItems.length);
+
+            // 3. Ekspedisi (Select Options + Paginated Table)
+            const tbodyEks = document.getElementById('table-ekspedisi-body');
+            const selectEks = document.getElementById('eks-select-tiket');
+            tbodyEks.innerHTML = '';
+            selectEks.innerHTML = '<option value="">-- Pilih Tiket Disposisi Ready --</option>';
+
+            const ekspedisiItems = [];
+            dbSurat.forEach(item => {
+                if (item.stage >= 3) {
+                    const opt = document.createElement('option');
+                    opt.value = item.kodeTiket;
+                    opt.innerText = `${item.kodeTiket} -> Tujuan: ${item.tujuanAkhir}`;
+                    selectEks.appendChild(opt);
+                }
+
+                if (item.tglDiantar) {
+                    ekspedisiItems.push(item);
+                }
+            });
+
+            document.getElementById('count-eks').innerText = `${ekspedisiItems.length} Tuntas`;
+
+            const s3 = paginationState.eks;
+            const totalPages3 = Math.max(1, Math.ceil(ekspedisiItems.length / s3.pageSize));
+            if (s3.currentPage > totalPages3) s3.currentPage = totalPages3;
+            const start3 = (s3.currentPage - 1) * s3.pageSize;
+            const pagedEks = ekspedisiItems.slice(start3, start3 + s3.pageSize);
+
+            if (pagedEks.length === 0) {
+                tbodyEks.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 italic">Belum ada data ekspedisi tuntas.</td></tr>`;
+            } else {
+                pagedEks.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition";
+                    tr.innerHTML = `
+                        <td class="p-3 font-mono font-bold">${escapeHtml(item.kodeTiket)}</td>
+                        <td class="p-3 text-slate-800 font-semibold">${escapeHtml(item.tujuanAkhir)}</td>
+                        <td class="p-3">${formatDate(item.tglDiantar)}</td>
+                        <td class="p-3 font-medium text-emerald-700">${escapeHtml(item.penerima)}</td>
+                        <td class="p-3">
+                            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-1 rounded-full"><i class="fa-solid fa-camera"></i> Terlampir</span>
+                        </td>
+                    `;
+                    tbodyEks.appendChild(tr);
+                });
+            }
+            renderPaginationBar('pagination-eks', 'eks', ekspedisiItems.length);
+        }
+
+        // UTILITY FUNCTIONS
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            } else if (type === 'warning') {
+                toastIcon.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-blue-400 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
